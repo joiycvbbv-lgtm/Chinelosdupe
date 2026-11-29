@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin.html
+Disallow: /conta.html
+Disallow: /checkout.html
+Disallow: /pagamento-
+Sitemap: https://chinelosdupe.vercel.app/sitemap.xml
