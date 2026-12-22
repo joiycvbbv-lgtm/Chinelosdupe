@@ -147,3 +147,6 @@ body.dupe-store{font-family:var(--dupe-sans);color:var(--dupe-ink);background:#f
 .dupe-checkout #total{font-size:19px;font-weight:700}
 .dupe-checkout #hours{border-radius:12px!important}
 @media(max-width:700px){:is(.dupe-account,.dupe-checkout) main{border-radius:17px;margin:12px}.dupe-checkout main{padding:20px}.dupe-account .content{padding:22px}:is(.dupe-account,.dupe-checkout) :is(input,select){font-size:16px}}
+
+/* Keep the desktop photo and copy in one balanced row, regardless of source dimensions. */
+@media(min-width:701px){.dupe-store .hero{height:clamp(410px,34vw,465px);grid-template-rows:minmax(0,1fr);min-height:0}.dupe-store .hero>img{width:100%;height:100%!important;min-height:0;max-height:100%!important;object-fit:cover}.dupe-store .hero>div.hero-copy{min-height:0;padding:clamp(25px,3.5vw,49px)}}@media(min-width:701px) and (max-width:950px){.dupe-store .hero h1{font-size:clamp(34px,4.5vw,46px);letter-spacing:-.045em}.dupe-store .hero .hero-benefits{font-size:14px}.dupe-store .hero>div.hero-copy{padding:22px}}
