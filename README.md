@@ -1,7 +1,18 @@
 # Chinelos Du Pé
-Interface existente preservada. Para visualizar apenas a vitrine, abra index.html. Para contas e administração, use PHP 8.3+ com PDO MySQL e MySQL 8. Importe schema.sql, copie config.example.php para config.php e preencha as credenciais. Proteja config.php e demais arquivos privados no servidor (regras Apache inclusas). Crie o administrador via terminal: php criar-admin.php. Use HTTPS em produção. Não use senhas reais em ambiente de teste.
+Vitrine estática com funções Node.js na Vercel e PostgreSQL. A loja não usa PHP/MySQL no código atual.
 
-Implementado: cadastro/login, sessões, senhas com hash, CSRF, painel de preços e estoque por SKU e unidade, consulta e atualização de pedidos existentes. Não há criação de pedidos nem checkout real; preços do painel ainda não aparecem na vitrine. Melhor Envio: endpoint de preparação bloqueado, sem chamada real; precisa de token, CEP, pesos/dimensões e implementação/teste da API. Não há rastreamento automático. Cadastro de novos produtos, recuperação de senha, limitação de login robusta, políticas LGPD e auditoria de segurança ainda pendentes. PHP verificado sintaticamente; MySQL e fluxos completos não testados neste ambiente.
+- `/`: catálogo, filtros, favoritos e sacola.
+- `/conta.html`: cadastro e login.
+- `/admin.html`: pedidos, cupons, preços e gestão administrativa.
+- `/estoque.html`: estoque exclusivo para o administrador (altera apenas quantidades).
+- `/api/account`, `/api/store`, `/api/inventory`: APIs da loja.
 
-## Mercado Pago (integração inicial)
-Configure config.php a partir do exemplo, com Access Token, segredo de assinatura do webhook, ID do vendedor e URL HTTPS. Configure notificações de pagamento em /webhook.php. Para banco existente execute somente o ALTER TABLE final de schema.sql. Teste em ambiente de testes antes de produção. Checkout atualmente apenas para retirada; estoque é reservado ao iniciar pagamento e precisa de rotina de expiração/liberação manual para abandonos. Estornos, duplicidade de tentativas, WhatsApp automático e frete real ainda não implementados. Não publique sem esses ajustes e testes de segurança. Nunca exponha config.php.
+## Configuração
+Configure `DATABASE_URL`, `ADMIN_EMAIL` e uma senha forte, exclusiva em `ADMIN_PASSWORD` nas variáveis privadas do projeto Vercel. Nunca inclua segredos no GitHub. O banco deve usar TLS, backup e acesso restrito. O código atual inicializa tabelas nas APIs; antes da operação real, migrar a inicialização para uma rotina de implantação controlada e restringir as permissões do usuário de runtime. Teste em ambiente isolado.
+
+## Segurança e lançamento
+Sessões protegidas por cookies HttpOnly/Secure/SameSite, hashes scrypt, consultas parametrizadas, checagem de origem, autorização administrativa e limite de tentativas por conta e IP. A gestão dedicada de estoque rejeita edições desatualizadas e registra a alteração em transação. Sessão administrativa de 2 horas. O saldo real deve ser conferido antes do lançamento. A CSP ainda permite JS/CSS inline; externalizar scripts e eventos antes de restringi-la mais.
+
+**Não está pronta para receber pagamentos online reais.** O checkout atual gera pedidos pendentes, não cobra cartões e não confirma pagamento. Não há gateway verificado, webhooks autenticados, proteção completa contra duplicidade de cobranças, expiração de reservas nem estornos. Não colete dados de cartão. Use checkout hospedado pelo provedor, valide assinatura e consulte o pagamento no servidor (valor, moeda, pedido e conta recebedora), trate repetições e cancelamentos, e só marque como pago após confirmação. Teste no ambiente de testes do provedor primeiro.
+
+Antes de operar com dados reais: recuperação/verificação de e-mail e MFA para administrador (preferencialmente autenticação gerenciada); política de retenção, acesso e exclusão de dados; monitoramento, backups testados, permissões mínimas no banco, proteção contra abuso e revisão LGPD; valide autorização, concorrência, fluxo de compra e pagamento ponta a ponta. Restrinja dados administrativos ao necessário. Não use dados reais de clientes em testes.
