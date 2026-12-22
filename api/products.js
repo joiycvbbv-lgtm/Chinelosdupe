@@ -9,16 +9,39 @@ function text(value,max,label,allowEmpty=false){
   return value.trim();
 }
 function positiveId(value){const n=Number(value); return Number.isSafeInteger(n)&&n>0?n:null;}
+function safeJpeg(data){
+  if(data.length<16||data[0]!==255||data[1]!==216||data[data.length-2]!==255||data[data.length-1]!==217)return false;
+  let offset=2,dimensions=false;
+  while(offset+4<=data.length){
+    if(data[offset++]!==255)return false;
+    while(data[offset]===255)offset++;
+    const marker=data[offset++];
+    if(marker===0xda)return dimensions&&offset+2<data.length;
+    if(marker===0xd9||marker===0xd8||marker===0x01||marker>=0xd0&&marker<=0xd7||offset+2>data.length)return false;
+    const len=data.readUInt16BE(offset);
+    if(len<2||offset+len>data.length)return false;
+    // Reject EXIF/XMP, IPTC and comment metadata. The panel re-encodes uploads.
+    if(marker===0xe1||marker===0xed||marker===0xfe)return false;
+    if([0xc0,0xc1,0xc2].includes(marker)){
+      if(len<8)return false;
+      const height=data.readUInt16BE(offset+3),width=data.readUInt16BE(offset+5);
+      if(!width||!height||width>1200||height>1200)return false;
+      dimensions=true;
+    }
+    offset+=len;
+  }
+  return false;
+}
 function photo(value){
   if(!value||typeof value!=='object'||Array.isArray(value))throw fail(400,'Selecione uma foto válida.');
   if(value.asset){const asset=String(value.asset).replace(/^\//,'');if(!assets.has(asset))throw fail(400,'Imagem não permitida.');return {asset,type:null,data:null};}
   const type=value.type,b64=value.data;
-  if(!['image/jpeg','image/png','image/webp'].includes(type)||typeof b64!=='string'||b64.length>1398112||!(/^[A-Za-z0-9+/]*={0,2}$/.test(b64))||b64.length%4!==0)throw fail(400,'Use uma foto JPG, PNG ou WebP de até 1 MB.');
+  if(type!=='image/jpeg'||typeof b64!=='string'||b64.length>1398112||!(/^[A-Za-z0-9+/]*={0,2}$/.test(b64))||b64.length%4!==0)throw fail(400,'Envie uma foto pelo painel (JPEG reduzido até 1 MB).');
   const data=Buffer.from(b64,'base64');
-  const jpeg=data.length>=4&&data[0]===255&&data[1]===216&&data[2]===255&&data[data.length-2]===255&&data[data.length-1]===217;
-  const png=data.length>=24&&data.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))&&data.subarray(12,16).toString('ascii')==='IHDR';
-  const webp=data.length>=20&&data.subarray(0,4).toString('ascii')==='RIFF'&&data.subarray(8,12).toString('ascii')==='WEBP';
-  if(!data.length||data.length>1048576||!({'image/jpeg':jpeg,'image/png':png,'image/webp':webp})[type])throw fail(400,'Arquivo de imagem inválido.');
+  const jpeg=safeJpeg(data);
+  
+  
+  if(!data.length||data.length>1048576||!jpeg)throw fail(400,'Arquivo de imagem inválido.');
   return {asset:null,type,data};
 }
 function details(b){
@@ -59,7 +82,7 @@ async function addVariants(c,id,product,values){
   if(values.length)await c.query('UPDATE dupe_products SET photo_price=NULL WHERE id=$1',[id]);
 }
 module.exports=async function(req,res){
-  res.setHeader('Cache-Control','no-store, private');res.setHeader('X-Content-Type-Options','nosniff');
+  res.setHeader('Cache-Control','no-store, private');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Robots-Tag','noindex');
   if(!process.env.DATABASE_URL)return res.status(503).json({error:'Banco não configurado.'});
   if(!['GET','POST'].includes(req.method))return res.status(405).json({error:'Método não permitido.'});
   if(req.method==='POST'&&req.headers.origin!=='https://'+req.headers.host)return res.status(403).json({error:'Origem inválida.'});

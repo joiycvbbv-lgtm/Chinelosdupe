@@ -130,3 +130,20 @@ body.dupe-store{font-family:var(--dupe-sans);color:var(--dupe-ink);background:#f
 .dupe-stock .row{padding:12px;min-width:0}
 }
 @media(prefers-reduced-motion:reduce){:is(.dupe-store,.dupe-admin,.dupe-stock) *{scroll-behavior:auto!important;transition:none!important}}
+@media(min-width:701px){.dupe-store .hero{grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);align-items:stretch}.dupe-store .hero>img{max-height:none!important;height:100%!important;min-height:0;align-self:stretch;object-fit:cover}.dupe-store .hero>div.hero-copy{padding:clamp(30px,3.8vw,54px)}}
+
+:is(body.dupe-checkout,body.dupe-account){font:15px var(--dupe-sans);background:#f7f5f2;color:#292520}
+:is(.dupe-checkout,.dupe-account) main{border:1px solid #e7e1d9;border-radius:22px;box-shadow:none}
+:is(.dupe-checkout,.dupe-account) h1{letter-spacing:-.045em;font-weight:720}
+:is(.dupe-checkout,.dupe-account) :is(input,select){border-radius:11px;border-color:#ded8d0;min-height:46px}
+:is(.dupe-checkout,.dupe-account) :is(.primary,#submit,.success-link,.secondary-link){border-radius:11px}
+.dupe-account .intro{background:#a70e1c}
+.dupe-account .intro img{border-radius:16px}
+.dupe-account .tabs{border-bottom:0;gap:8px}
+.dupe-account .tabs button{border:1px solid transparent;border-radius:11px;background:#f8f6f2;min-height:44px}
+.dupe-account .tabs button.active{border-color:#ebd5d1;background:#fbefec;color:#a71926}
+.dupe-checkout main{max-width:580px;margin:30px auto;padding:28px}
+.dupe-checkout #items p{border-bottom:1px solid var(--dupe-line);padding:10px 0}
+.dupe-checkout #total{font-size:19px;font-weight:700}
+.dupe-checkout #hours{border-radius:12px!important}
+@media(max-width:700px){:is(.dupe-account,.dupe-checkout) main{border-radius:17px;margin:12px}.dupe-checkout main{padding:20px}.dupe-account .content{padding:22px}:is(.dupe-account,.dupe-checkout) :is(input,select){font-size:16px}}
