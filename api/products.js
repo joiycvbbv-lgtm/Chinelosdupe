@@ -104,7 +104,7 @@ module.exports=async function(req,res){
       return res.json(await list(db,!!u));
     }
     const b=req.body;
-    if(!b||typeof b!=='object'||Array.isArray(b)||!['create','update','publish','unpublish','archive','restore'].includes(b.action))throw fail(400,'Operação inválida.');
+    if(!b||typeof b!=='object'||Array.isArray(b)||!['create','update','photo','publish','unpublish','archive','restore'].includes(b.action))throw fail(400,'Operação inválida.');
     c=await db.connect();await c.query('BEGIN');let id;
     if(b.action==='create'){
       const p=details(b),img=photo(b.image),vars=newVariants(b.variants??[]);
@@ -115,7 +115,11 @@ module.exports=async function(req,res){
       id=positiveId(b.id);if(!id||!Number.isInteger(b.version)||b.version<1)throw fail(400,'Atualize a página e tente novamente.');
       const p=(await c.query('SELECT id,version,status,kind,name,image_asset,image_type FROM dupe_products WHERE id=$1 FOR UPDATE',[id])).rows[0];
       if(!p)throw fail(404,'Produto não encontrado.');if(p.version!==b.version)throw fail(409,'Este produto mudou. Atualize antes de salvar.');
-      if(b.action==='update'){
+      if(b.action==='photo'){
+        if(p.status==='archived')throw fail(409,'Restaure o produto antes de editar.');
+        const img=photo(b.image);
+        await c.query('UPDATE dupe_products SET image_asset=$2,image_type=$3,image_data=$4,version=version+1,updated_at=now() WHERE id=$1',[id,img.asset,img.type,img.data]);
+      }else if(b.action==='update'){
         if(p.status==='archived')throw fail(409,'Restaure o produto antes de editar.');
         const d=details(b),vars=newVariants(b.variants??[]);
         if(b.image!=null){const img=photo(b.image);await c.query('UPDATE dupe_products SET name=$2,category=$3,description=$4,image_asset=$5,image_type=$6,image_data=$7,version=version+1,updated_at=now() WHERE id=$1',[id,d.name,d.category,d.description,img.asset,img.type,img.data]);}
@@ -136,7 +140,7 @@ module.exports=async function(req,res){
         await c.query('UPDATE dupe_products SET status=$2,version=version+1,updated_at=now() WHERE id=$1',[id,status]);
       }
     }
-    const names={create:'Produto criado (rascunho)',update:'Produto editado',publish:'Produto publicado',unpublish:'Produto retirado',archive:'Produto arquivado',restore:'Produto restaurado (rascunho)'};
+    const names={create:'Produto criado (rascunho)',update:'Produto editado',photo:'Foto do produto atualizada',publish:'Produto publicado',unpublish:'Produto retirado',archive:'Produto arquivado',restore:'Produto restaurado (rascunho)'};
     await c.query('INSERT INTO dupe_audit(actor,action,target) VALUES($1,$2,$3)',[u.email,names[b.action],String(id)]);await c.query('COMMIT');return res.json({ok:true,id:Number(id)});
   }catch(e){if(c)await c.query('ROLLBACK').catch(()=>{});if(e.status)return res.status(e.status).json({error:e.message});console.error('Catalog operation failed',e.code||'internal');return res.status(e.code==='23505'?409:500).json({error:e.code==='23505'?'Variante já cadastrada.':'Não foi possível concluir a operação.'});}finally{c?.release();}
 };

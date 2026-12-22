@@ -150,3 +150,12 @@ body.dupe-store{font-family:var(--dupe-sans);color:var(--dupe-ink);background:#f
 
 /* Keep the desktop photo and copy in one balanced row, regardless of source dimensions. */
 @media(min-width:701px){.dupe-store .hero{height:clamp(410px,34vw,465px);grid-template-rows:minmax(0,1fr);min-height:0}.dupe-store .hero>img{width:100%;height:100%!important;min-height:0;max-height:100%!important;object-fit:cover}.dupe-store .hero>div.hero-copy{min-height:0;padding:clamp(25px,3.5vw,49px)}}@media(min-width:701px) and (max-width:950px){.dupe-store .hero h1{font-size:clamp(34px,4.5vw,46px);letter-spacing:-.045em}.dupe-store .hero .hero-benefits{font-size:14px}.dupe-store .hero>div.hero-copy{padding:22px}}
+
+.dupe-stock .new-product-link{display:inline-flex;align-items:center;min-height:42px;margin:7px 0 12px;padding:10px 14px;background:var(--dupe-red);color:#fff;border-radius:11px;text-decoration:none;font-weight:700}
+.dupe-stock .stock-photo-action{display:inline-flex;align-items:center;border:0;background:transparent;color:#9b1826;font-size:12px;padding:4px 0;min-height:34px!important;font-weight:650;border-radius:8px}
+.dupe-stock .camera-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.dupe-stock #photoDialog{max-width:min(480px,92vw);padding:20px;border:1px solid var(--dupe-line);border-radius:20px}
+.dupe-stock #photoPreview{display:block;max-height:50vh;max-width:100%;margin:14px auto;border-radius:13px;object-fit:contain;background:#f5f3ef}
+.dupe-stock .photo-buttons{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.dupe-stock .photo-buttons button{min-height:44px;padding:10px 14px}
+@media(max-width:650px){.dupe-stock #photoDialog{width:92vw}.dupe-stock .stock-photo-action{font-size:13px}.dupe-stock .photo-buttons button{flex:1}}
